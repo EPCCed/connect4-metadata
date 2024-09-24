@@ -1,0 +1,23 @@
+import pytest
+import pandas as pd
+from pathlib import Path
+
+@pytest.fixture
+def csv_file(tmp_path) -> Path:
+    data = pd.DataFrame({
+        'name': ['John', 'Jane', 'Doe'],
+        'age': [34, None, 56]  # Jane's age is missing
+    })
+    file_path = tmp_path / "data.csv"
+    data.to_csv(file_path, index=False)
+    return file_path
+
+@pytest.fixture
+def csv_file_str(tmp_path) -> str:
+    data = pd.DataFrame({
+        'name': ['John', 'Jane', 'Doe'],
+        'age': [34, None, 56]  # Jane's age is missing
+    })
+    file_path = tmp_path / "data.csv"
+    data.to_csv(file_path, index=False)
+    return str(file_path)

@@ -1,2 +1,10 @@
 # open datasets
 open_data/
+
+# cache
+**/__pycache__
+.pytest_cache
+.hypothesis
+
+# IDEs
+.vscode/
