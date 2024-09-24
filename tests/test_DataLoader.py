@@ -12,6 +12,11 @@ def test_load_invalid(path):
     with pytest.raises(ValueError):
         dl.load(path)
 
+def test_format_not_allowed(csv_file):
+    dl = DataLoader(allowed_formats=[])
+    with pytest.raises(ValueError):
+        dl.load(csv_file)
+
 def test_load_csv_from_str(csv_file_str):
     dl = DataLoader()
     df = dl.load(csv_file_str)
