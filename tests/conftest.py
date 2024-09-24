@@ -28,5 +28,5 @@ def specification_file(tmp_path) -> Path:
     specification = {"variables": ["age"]}
     file_path = tmp_path / "specification.yaml"
     with open(file_path, "w") as sf:
-        yaml.dump(specification, sf)
+        yaml.safe_dump(specification, sf)
     return file_path
