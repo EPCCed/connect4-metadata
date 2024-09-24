@@ -23,3 +23,4 @@ def test_missing_data(csv_file):
     dq = DataQuality(dl, csv_file)
     dq.extract()
     assert dq.metadata["missing"]["name"] == 0 and dq.metadata["missing"]["age"] == 1
+    assert dq.metadata["completeness"]["name"] == 100 and dq.metadata["completeness"]["age"] == (2/3)*100
