@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from DataLoader import DataLoader
+from enriched_metadata.DataLoader import DataLoader
 from pathlib import Path
 
 class MetadataExtraction(ABC):
@@ -12,21 +12,20 @@ class MetadataExtraction(ABC):
         extract()
         visualise()
     """
-    def __init__(self, dl: DataLoader, source: str | Path) -> None:
+    def __init__(self, data_loader: DataLoader, source: str | Path) -> None:
         """Loads data.
 
         Args:
-            dl (DataLoader): DataLoader object to use for loading source data.
+            data_loader (DataLoader): DataLoader object to use for loading source data.
             source (str | Path): data source, e.g. filepath
         """
-        self.data = dl.load(source)
+        self.data = data_loader.load(source)
 
     @abstractmethod
     def extract(self):
         """Should be overloaded with extraction technique."""
         raise NotImplementedError()
 
-    @abstractmethod
     def visualise(self):
         """Optional, overload to produce visualisations of the extracted metadata."""
         raise NotImplementedError()
