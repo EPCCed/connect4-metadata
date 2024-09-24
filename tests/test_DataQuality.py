@@ -18,9 +18,15 @@ def test_specification(csv_file, specification_file):
     dq.extract()
     assert "name" not in dq.metadata["missing"].keys()
 
-def test_missing_data(csv_file):
+@pytest.fixture
+def data_quality_instance(csv_file):
     dl = DataLoader()
     dq = DataQuality(dl, csv_file)
     dq.extract()
-    assert dq.metadata["missing"]["name"] == 0 and dq.metadata["missing"]["age"] == 1
-    assert dq.metadata["completeness"]["name"] == 100 and dq.metadata["completeness"]["age"] == (2/3)*100
+    return dq
+
+def test_missing_data(data_quality_instance):
+    assert data_quality_instance.metadata["missing"]["name"] == 0 and data_quality_instance.metadata["missing"]["age"] == 1
+
+def test_completeness(data_quality_instance):
+    assert data_quality_instance.metadata["completeness"]["name"] == 100 and data_quality_instance.metadata["completeness"]["age"] == (2/3)*100
