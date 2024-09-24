@@ -1,4 +1,5 @@
 import pytest
+import yaml
 import pandas as pd
 from pathlib import Path
 
@@ -21,3 +22,11 @@ def csv_file_str(tmp_path) -> str:
     file_path = tmp_path / "data.csv"
     data.to_csv(file_path, index=False)
     return str(file_path)
+
+@pytest.fixture
+def specification_file(tmp_path) -> Path:
+    specification = {"variables": ["age"]}
+    file_path = tmp_path / "specification.yaml"
+    with open(file_path, "w") as sf:
+        yaml.dump(specification, sf)
+    return file_path
