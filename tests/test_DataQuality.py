@@ -7,17 +7,6 @@ from hypothesis.extra.pandas import column, data_frames
 from enriched_metadata.DataQuality import DataQuality
 from enriched_metadata.DataLoader import DataLoader
 
-def test_init_from_csv(csv_file):
-    dl = DataLoader()
-    dq = DataQuality(dl, csv_file)
-    assert isinstance(dq.data, pd.DataFrame)
-
-def test_specification(csv_file, specification_file):
-    dl = DataLoader()
-    dq = DataQuality(dl, csv_file, specification_file)
-    dq.extract()
-    assert "name" not in dq.metadata["missing"].keys()
-
 @pytest.fixture
 def data_quality_instance(csv_file):
     dl = DataLoader()

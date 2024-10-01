@@ -6,7 +6,6 @@ class DataQuality(MetadataExtraction):
         - missing: Number of missing entries
         - completeness: Percentage of non-missing data
         """
-        self.metadata = {}
         self.__extract_missing()
 
     def __extract_missing(self):
