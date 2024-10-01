@@ -28,6 +28,12 @@ class MetadataExtraction(ABC):
                 config = safe_load(sf)
             # drop all but the specified variables
             self.data = self.data.loc[:, config["variables"]]
+            # check for any specifications for this particular metadata extraction class
+            if config.get("metadata") is not None:
+                extraction_class_name = type(self).__name__
+                if config["metadata"].get(extraction_class_name) is not None:
+                    self.data = self.data.loc[:, config["metadata"][extraction_class_name]["variables"]]
+        self.metadata = {}
 
     @abstractmethod
     def extract(self):

@@ -30,3 +30,27 @@ def specification_file(tmp_path) -> Path:
     with open(file_path, "w") as sf:
         yaml.safe_dump(specification, sf)
     return file_path
+
+@pytest.fixture
+def specification_file_complex(tmp_path) -> Path:
+    specification = {"variables": ["age", "name"], "metadata": {"TestExtraction": {"variables": ["age"]}}}
+    file_path = tmp_path / "specification.yaml"
+    with open(file_path, "w") as sf:
+        yaml.safe_dump(specification, sf)
+    return file_path
+
+@pytest.fixture
+def specification_file_faulty(tmp_path) -> Path:
+    specification = {"variables": ["pet", "name"]}
+    file_path = tmp_path / "specification.yaml"
+    with open(file_path, "w") as sf:
+        yaml.safe_dump(specification, sf)
+    return file_path
+
+@pytest.fixture
+def specification_file_complex_faulty(tmp_path) -> Path:
+    specification = {"variables": ["name"], "metadata": {"TestExtraction": {"variables": ["age"]}}}
+    file_path = tmp_path / "specification.yaml"
+    with open(file_path, "w") as sf:
+        yaml.safe_dump(specification, sf)
+    return file_path
