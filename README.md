@@ -50,8 +50,74 @@ Next, add tests for the new class.
 Check that they fail.
 
 Implement the `extract()` method, and optionally the `visualise()` method if needed.
+For an example, check [`DataQuality`](./enriched_metadata/DataQuality.py) and the respective [tests](./tests/test_DataQuality.py).
 
-:construction: An example will be added soon.
+## How to run
+
+Use [`main.py`](./main.py) to run the extraction on data:
+
+```bash
+$ python3 main.py --help
+usage: main.py [-h] [--spec SPEC] data
+
+Metadata extraction script.
+
+positional arguments:
+  data         Source data
+
+options:
+  -h, --help   show this help message and exit
+  --spec SPEC  path to specification file
+```
+
+### Example: Cancer registrations
+
+To run the extraction on the open cancer registrations dataset listed above:
+
+```sh
+$ python3 main.py open_data/cancer_registrations.csv
+{'data_quality': {'missing': {'FeatureCode': 0,
+                              'FeatureName': 0,
+                              'FeatureType': 0,
+                              'DateCode': 0,
+                              'Measurement': 0,
+                              'Units': 0,
+                              'Value': 0,
+                              'Cancer Type': 0,
+                              'Gender': 0},
+                  'completeness': {'FeatureCode': 100.0,
+                                   'FeatureName': 100.0,
+                                   'FeatureType': 100.0,
+                                   'DateCode': 100.0,
+                                   'Measurement': 100.0,
+                                   'Units': 100.0,
+                                   'Value': 100.0,
+                                   'Cancer Type': 100.0,
+                                   'Gender': 100.0}}}
+```
+
+To run it with a specification file such as `open_data/specs/spec_cancer_registrations.yml`
+
+```yaml
+variables:
+  - "Cancer Type"
+  - "FeatureCode"
+  - "Gender"
+
+metadata:
+  DataQuality:
+    variables:
+      - "Cancer Type"
+      - "Gender"
+```
+
+run 
+
+```sh
+$ python3 main.py open_data/cancer_registrations.csv --spec open_data/specs/spec_cancer_registrations.yml 
+{'data_quality': {'missing': {'Cancer Type': 0, 'Gender': 0},
+                  'completeness': {'Cancer Type': 100.0, 'Gender': 100.0}}}
+```
 
 ## Acknowledgements
 
