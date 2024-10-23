@@ -3,25 +3,35 @@ import yaml
 import pandas as pd
 from pathlib import Path
 
+test_data = {
+    "name": ['John', 'Jane', 'Doe'],
+    "age": [34, None, 56],  # Jane's age is missing
+    "birthplace": ['Aberdeen', 'London', 'Unknown'],  # Unknown is an unknown location
+    "postcode": ['AB11 5RG', 'EC4M', 'G32 7SH'],  # shortened postcode
+    "region": ["North of Scotland", "England", "West of Scotland"]
+}
+
 @pytest.fixture
 def csv_file(tmp_path) -> Path:
-    data = pd.DataFrame({
-        'name': ['John', 'Jane', 'Doe'],
-        'age': [34, None, 56]  # Jane's age is missing
-    })
+    data = pd.DataFrame(test_data)
     file_path = tmp_path / "data.csv"
     data.to_csv(file_path, index=False)
     return file_path
 
 @pytest.fixture
 def csv_file_str(tmp_path) -> str:
-    data = pd.DataFrame({
-        'name': ['John', 'Jane', 'Doe'],
-        'age': [34, None, 56]  # Jane's age is missing
-    })
+    data = pd.DataFrame(test_data)
     file_path = tmp_path / "data.csv"
     data.to_csv(file_path, index=False)
     return str(file_path)
+
+@pytest.fixture
+def geojson_file() -> Path:
+    return "../sample_data.geojson"
+
+@pytest.fixture
+def mapping_file() -> str:
+    return "../sample_names_to_geometry.geojson"
 
 @pytest.fixture
 def specification_file(tmp_path) -> Path:
