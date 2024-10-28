@@ -27,11 +27,15 @@ def csv_file_str(tmp_path) -> str:
 
 @pytest.fixture
 def geojson_file() -> Path:
-    return "../sample_data.geojson"
+    tests_dir = Path(__file__).parent.resolve()
+    p = tests_dir / "data/sample_data.geojson"
+    return p.absolute()
 
 @pytest.fixture
-def mapping_file() -> str:
-    return "../sample_names_to_geometry.geojson"
+def mapping_file() -> Path:
+    tests_dir = Path(__file__).parent.resolve()
+    p = tests_dir / "data/sample_names_to_geometry.geojson"
+    return p.absolute()
 
 @pytest.fixture
 def specification_file(tmp_path) -> Path:
