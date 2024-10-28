@@ -1,5 +1,6 @@
 import pytest
 import pandas as pd
+import geopandas
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
@@ -26,3 +27,8 @@ def test_load_csv_from_path(csv_file):
     dl = DataLoader()
     df = dl.load(csv_file)
     assert isinstance(df, pd.DataFrame)
+
+def test_load_geojson(geojson_file):
+    dl = DataLoader()
+    df = dl.load(geojson_file)
+    assert isinstance(df, geopandas.GeoDataFrame)
