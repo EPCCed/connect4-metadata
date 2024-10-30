@@ -12,7 +12,7 @@ Choosing a different location should not be a problem, the data location should 
 - [Open Data Scotland](https://opendata.scot): CSV files available for download
   - [Cancer Mortality](https://opendata.scot/datasets/public+health+scotland-cancer+mortality/), specifically *Mortality by Council Area*
   - [Cancer Waiting Times](https://opendata.scot/datasets/public+health+scotland-cancer+waiting+times/)
-  - [A&E Attendances](https://opendata.scot/datasets/glasgow+city+council-a%2526e+attendances/), available as CSV but also GeoJSON (not available on 19/9 as being updated, check back later)
+  - [A&E Attendances](https://opendata.scot/datasets/glasgow+city+council-a%2526e+attendances/), available as CSV but also GeoJSON
   - [Annual Cancer Incidence](https://opendata.scot/datasets/public+health+scotland-annual+cancer+incidence/), specifically *Incidence by Cancer Network Region*
   - [Cancer Registrations (1997 to 2009)](https://statistics.gov.scot/data/cancer-registrations)
 

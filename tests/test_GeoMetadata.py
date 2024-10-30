@@ -32,7 +32,7 @@ def geo_specification_many(tmp_path):
 
 @pytest.fixture
 def geo_specification_single(tmp_path):
-    specification = {"variables": ["age", "name", "postcode"], "metadata": {"GeoMetadata": {"variables": ["postcode"]}}}
+    specification = {"variables": ["age", "name", "geometry"], "metadata": {"GeoMetadata": {"variables": ["geometry"]}}}
     file_path = tmp_path / "geo_specification_single.yaml"
     with open(file_path, "w") as sf:
         yaml.safe_dump(specification, sf)
@@ -41,8 +41,8 @@ def geo_specification_single(tmp_path):
 # TODO: investigate parameterizing with both geo_metadata_instance and geo_metadata_instance_with_mapping
 def test_coverage(geo_metadata_instance):
     # TODO should test for data type ideally
-    assert geo_metadata_instance.metadata["geospatial"]["spread"] is not None
+    assert geo_metadata_instance.metadata["spread"] is not None
 
 def test_coverage_with_mapping(geo_metadata_instance_with_mapping):
     # TODO should test for data type ideally
-    assert geo_metadata_instance_with_mapping.metadata["geospatial"]["spread"] is not None
+    assert geo_metadata_instance_with_mapping.metadata["spread"] is not None
