@@ -1,6 +1,6 @@
 import pytest
 import pandas as pd
-import geopandas
+import geopandas as gpd
 from hypothesis import assume, given
 from hypothesis import strategies as st
 
@@ -31,4 +31,4 @@ def test_load_csv_from_path(csv_file):
 def test_load_geojson(geojson_file):
     dl = DataLoader()
     df = dl.load(geojson_file)
-    assert isinstance(df, geopandas.GeoDataFrame)
+    assert isinstance(df, gpd.GeoDataFrame)

@@ -1,5 +1,5 @@
 import pandas as pd
-import geopandas
+import geopandas as gpd
 from pathlib import Path
 
 class DataLoader():
@@ -44,9 +44,9 @@ class DataLoader():
                 return self.__read_from_file(sourcepath.resolve())
         raise ValueError(f"This extraction mechanism currently only supports {self.allowed_formats}.")
 
-    def __read_from_file(self, path: Path) -> pd.DataFrame | geopandas.GeoDataFrame:
+    def __read_from_file(self, path: Path) -> pd.DataFrame | gpd.GeoDataFrame:
         if path.suffix == ".csv" and "CSV" in self.allowed_formats:
             return pd.read_csv(path)
         elif path.suffix == ".geojson" and "GeoJSON" in self.allowed_formats:
-            return geopandas.read_file(path)
+            return gpd.read_file(path)
         raise ValueError(f"This extraction mechanism currently only supports {self.allowed_formats}.")
