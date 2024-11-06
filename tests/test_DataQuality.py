@@ -8,9 +8,8 @@ from enriched_metadata.DataQuality import DataQuality
 from enriched_metadata.DataLoader import DataLoader
 
 @pytest.fixture
-def data_quality_instance(csv_file):
-    dl = DataLoader()
-    dq = DataQuality(dl, csv_file)
+def data_quality_instance(data_frame):
+    dq = DataQuality(data_frame)
     dq.extract()
     return dq
 

@@ -1,7 +1,8 @@
 from abc import ABC, abstractmethod
-from enriched_metadata.DataLoader import DataLoader
 from pathlib import Path
 from yaml import safe_load
+from pandas import DataFrame
+from geopandas import GeoDataFrame
 
 class MetadataExtraction(ABC):
     """Base class that all metadata extraction techniques should inherit from.
@@ -14,15 +15,14 @@ class MetadataExtraction(ABC):
         extract()
         visualise()
     """
-    def __init__(self, data_loader: DataLoader, source: str | Path, specification: str | Path = None) -> None:
+    def __init__(self, data: DataFrame | GeoDataFrame, specification: str | Path = None) -> None:
         """Loads data.
 
         Args:
-            data_loader (DataLoader): DataLoader object to use for loading source data.
-            source (str | Path): data source, e.g. filepath
+            data (pd.DataFrame | gpd.GeoDataFrame): source data loaded into appropriate data frame
             specification (str | Path, optional): path to specification file. Defaults to None.
         """
-        self.data = data_loader.load(source)
+        self.data = data
         if specification is not None:
             with open(specification, "r") as sf:
                 config = safe_load(sf)

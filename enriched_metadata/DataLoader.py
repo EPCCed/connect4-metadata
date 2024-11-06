@@ -25,7 +25,7 @@ class DataLoader():
         else:
             self.allowed_formats = ["CSV", "GeoJSON"]
 
-    def load(self, source: str | Path) -> pd.DataFrame:
+    def load(self, source: str | Path) -> pd.DataFrame  | gpd.GeoDataFrame:
         """Load data from source
 
         Args:
@@ -35,7 +35,7 @@ class DataLoader():
             ValueError: unsupported data formats
 
         Returns:
-            pd.DataFrame: source data loaded into pandas
+            pd.DataFrame | gpd.GeoDataFrame: source data loaded into appropriate data frame
         """
         if isinstance(source, (str, Path)):
             # check if it's a filepath

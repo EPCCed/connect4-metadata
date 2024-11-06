@@ -2,11 +2,13 @@ import geopandas as gpd
 from pathlib import Path
 from enriched_metadata.DataLoader import DataLoader
 from enriched_metadata.MetadataExtraction import MetadataExtraction
+from pandas import DataFrame
+from geopandas import GeoDataFrame
 
 class GeoMetadata(MetadataExtraction):
 
-    def __init__(self, data_loader: DataLoader, source: str | Path, specification: str | Path = None, mapping: str | Path = None) -> None:
-        super().__init__(data_loader, source, specification)
+    def __init__(self, data: DataFrame | GeoDataFrame, specification: str | Path = None, mapping: str | Path = None) -> None:
+        super().__init__(data, specification)
         # map regions to boundaries
         if mapping is not None:
             self.region_to_boundary = gpd.read_file(mapping)

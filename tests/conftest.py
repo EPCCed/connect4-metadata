@@ -42,17 +42,26 @@ def geodataframe_strategy(draw):
     return gpd.GeoDataFrame(geometry=multipolygons)
 
 @pytest.fixture
-def csv_file(tmp_path) -> Path:
-    data = pd.DataFrame(test_data)
+def data_frame() -> pd.DataFrame:
+    test_data = {
+        "name": ['John', 'Jane', 'Doe'],
+        "age": [34, None, 56],  # Jane's age is missing
+        "birthplace": ['Aberdeen', 'London', 'Unknown'],  # Unknown is an unknown location
+        "postcode": ['AB11 5RG', 'EC4M', 'G32 7SH'],  # shortened postcode
+        "region": ["North of Scotland", "England", "West of Scotland"]
+    }
+    return pd.DataFrame(test_data)
+
+@pytest.fixture
+def csv_file(tmp_path, data_frame) -> Path:
     file_path = tmp_path / "data.csv"
-    data.to_csv(file_path, index=False)
+    data_frame.to_csv(file_path, index=False)
     return file_path
 
 @pytest.fixture
-def csv_file_str(tmp_path) -> str:
-    data = pd.DataFrame(test_data)
+def csv_file_str(tmp_path, data_frame) -> str:
     file_path = tmp_path / "data.csv"
-    data.to_csv(file_path, index=False)
+    data_frame.to_csv(file_path, index=False)
     return str(file_path)
 
 @pytest.fixture
