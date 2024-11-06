@@ -3,17 +3,21 @@ import pprint
 from enriched_metadata.DataLoader import DataLoader
 from enriched_metadata.DataQuality import DataQuality
 from enriched_metadata.GeoMetadata import GeoMetadata
+from yaml import safe_load
 
 def main(source, spec_path, geomap_path):
+    if spec_path is not None:
+        config = safe_load(spec_path)
+
     data_loader = DataLoader()
     data = data_loader.load(source)
     all_metadata = {}
 
-    data_quality_extraction = DataQuality(data, spec_path)
+    data_quality_extraction = DataQuality(data, config)
     data_quality_extraction.extract()
     all_metadata["data_quality"] = data_quality_extraction.metadata
 
-    geo_extraction = GeoMetadata(data, spec_path, geomap_path)
+    geo_extraction = GeoMetadata(data, config, geomap_path)
     geo_extraction.extract()
     all_metadata["geospatial"] = geo_extraction.metadata
     # geo_extraction.visualise()

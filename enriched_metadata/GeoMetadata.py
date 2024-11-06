@@ -7,8 +7,8 @@ from geopandas import GeoDataFrame
 
 class GeoMetadata(MetadataExtraction):
 
-    def __init__(self, data: DataFrame | GeoDataFrame, specification: str | Path = None, mapping: str | Path = None) -> None:
-        super().__init__(data, specification)
+    def __init__(self, data: DataFrame | GeoDataFrame, config: dict = None, mapping: str | Path = None) -> None:
+        super().__init__(data, config)
         # map regions to boundaries
         if mapping is not None:
             self.region_to_boundary = gpd.read_file(mapping)

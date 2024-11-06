@@ -1,6 +1,4 @@
 from abc import ABC, abstractmethod
-from pathlib import Path
-from yaml import safe_load
 from pandas import DataFrame
 from geopandas import GeoDataFrame
 
@@ -15,17 +13,15 @@ class MetadataExtraction(ABC):
         extract()
         visualise()
     """
-    def __init__(self, data: DataFrame | GeoDataFrame, specification: str | Path = None) -> None:
+    def __init__(self, data: DataFrame | GeoDataFrame, config: dict = None) -> None:
         """Loads data.
 
         Args:
             data (pd.DataFrame | gpd.GeoDataFrame): source data loaded into appropriate data frame
-            specification (str | Path, optional): path to specification file. Defaults to None.
+            config (dict, optional): configuration of variables.
         """
         self.data = data
-        if specification is not None:
-            with open(specification, "r") as sf:
-                config = safe_load(sf)
+        if config is not None:
             # drop all but the specified variables
             self.data = self.data.loc[:, config["variables"]]
             # check for any specifications for this particular metadata extraction class
