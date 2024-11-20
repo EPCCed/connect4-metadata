@@ -2,6 +2,8 @@ import pytest
 import pandas as pd
 import geopandas as gpd
 from shapely.geometry import Point
+from pathlib import Path
+from typing import Generator
 
 @pytest.fixture
 def data_frame() -> pd.DataFrame:
@@ -24,7 +26,7 @@ def geo_mapping() -> gpd.GeoDataFrame:
     return gdf
 
 @pytest.fixture
-def mapping_geojson_file(tmp_path, geo_mapping):
+def mapping_geojson_file(tmp_path: Generator, geo_mapping: gpd.GeoDataFrame) -> Path:
     file_path = tmp_path / "data.geojson"
     geo_mapping.to_file(file_path)
     return file_path

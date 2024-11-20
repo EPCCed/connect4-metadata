@@ -1,20 +1,20 @@
 import pytest
-import yaml
 import geopandas as gpd
+import pandas as pd
 import numpy as np
 from shapely import Geometry
 from shapely.geometry import Polygon, MultiPolygon
 from hypothesis import given
 from hypothesis import strategies as st
+from pathlib import Path
 
 from enriched_metadata.GeoMetadata import GeoMetadata
-from enriched_metadata.DataLoader import DataLoader
 
 #################
 ##### SETUP #####
 #################
 
-def convex_polygon():
+def convex_polygon() -> Polygon:
     def sort_clockwise(points):
         centroid = tuple(np.mean(points, axis=0))
         return sorted(points, key=lambda p: np.arctan2(p[1] - centroid[1], p[0] - centroid[0]))
@@ -30,12 +30,12 @@ def convex_polygon():
     ).filter(lambda p: p.is_valid and p.area > 1)
 
 @st.composite
-def multipolygon_strategy(draw):
+def multipolygon_strategy(draw: st.DrawFn) -> MultiPolygon:
     polygons = draw(st.lists(convex_polygon(), min_size=2, max_size=10))
     return MultiPolygon(polygons)
 
 @st.composite
-def geodataframe_strategy(draw):
+def geodataframe_strategy(draw: st.DrawFn) -> gpd.GeoDataFrame:
     multipolygons = draw(st.lists(multipolygon_strategy(), min_size=1, max_size=3))
     names = draw(st.lists(st.text(min_size=3, max_size=10), min_size=len(multipolygons), max_size=len(multipolygons)))
     ages = draw(st.lists(st.integers(min_value=18, max_value=99), min_size=len(multipolygons), max_size=len(multipolygons)))
@@ -47,7 +47,7 @@ def geodataframe_strategy(draw):
     })
 
 @pytest.fixture
-def geo_metadata_instance_with_mapping(data_frame, mapping_geojson_file):
+def geo_metadata_instance_with_mapping(data_frame: pd.DataFrame, mapping_geojson_file: Path) -> GeoMetadata:
     specification = {"variables": ["age", "name", "birthplace", "region", "postcode"], "metadata": {"GeoMetadata": {"variables": ["birthplace"]}}}
     gm = GeoMetadata(data_frame, specification, mapping_geojson_file)
     gm.extract()
@@ -58,7 +58,7 @@ def geo_metadata_instance_with_mapping(data_frame, mapping_geojson_file):
 #################
 
 @given(gdf=geodataframe_strategy())
-def test_coverage_from_geometry(gdf):
+def test_coverage_from_geometry(gdf: gpd.GeoDataFrame):
     specification = {"variables": ["age", "name", "geometry"], "metadata": {"GeoMetadata": {"variables": ["geometry"]}}}
     gm = GeoMetadata(gdf, specification)
     gm.extract()
@@ -66,6 +66,6 @@ def test_coverage_from_geometry(gdf):
     assert isinstance(gm.metadata["spread"], Geometry) 
     assert np.allclose(gm.metadata["spread"].bounds, gdf.total_bounds)
 
-def test_coverage_from_mapping(geo_metadata_instance_with_mapping):
+def test_coverage_from_mapping(geo_metadata_instance_with_mapping: GeoMetadata):
     assert geo_metadata_instance_with_mapping.metadata["spread"] is not None
     assert isinstance(geo_metadata_instance_with_mapping.metadata["spread"], Geometry)
