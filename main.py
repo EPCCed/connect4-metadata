@@ -6,8 +6,10 @@ from enriched_metadata.GeoMetadata import GeoMetadata
 from yaml import safe_load
 
 def main(source, spec_path, geomap_path):
+    config = None
     if spec_path is not None:
-        config = safe_load(spec_path)
+        with open(spec_path, "r") as f:
+            config = safe_load(f)
 
     data_loader = DataLoader()
     data = data_loader.load(source)

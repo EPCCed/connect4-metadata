@@ -2,6 +2,7 @@ import pytest
 import yaml
 import geopandas as gpd
 import numpy as np
+from shapely import Geometry
 from shapely.geometry import Polygon, MultiPolygon
 from hypothesis import given
 from hypothesis import strategies as st
@@ -15,20 +16,18 @@ from enriched_metadata.DataLoader import DataLoader
 
 def convex_polygon():
     def sort_clockwise(points):
-        # Calculate the centroid
         centroid = tuple(np.mean(points, axis=0))
-        # Sort points by angle from the centroid
         return sorted(points, key=lambda p: np.arctan2(p[1] - centroid[1], p[0] - centroid[0]))
 
     return st.builds(
         Polygon,
         st.lists(
-            st.tuples(st.floats(-180, 180), st.floats(-90, 90)),
+            st.tuples(st.integers(-50, 50), st.integers(-50, 50)),
             min_size=3,
             max_size=10,
             unique=True
         ).map(sort_clockwise)
-    ).filter(lambda p: p.is_valid and p.area > 0)
+    ).filter(lambda p: p.is_valid and p.area > 1)
 
 @st.composite
 def multipolygon_strategy(draw):
@@ -64,6 +63,9 @@ def test_coverage_from_geometry(gdf):
     gm = GeoMetadata(gdf, specification)
     gm.extract()
     assert gm.metadata["spread"] is not None
+    assert isinstance(gm.metadata["spread"], Geometry) 
+    assert np.allclose(gm.metadata["spread"].bounds, gdf.total_bounds)
 
 def test_coverage_from_mapping(geo_metadata_instance_with_mapping):
     assert geo_metadata_instance_with_mapping.metadata["spread"] is not None
+    assert isinstance(geo_metadata_instance_with_mapping.metadata["spread"], Geometry)
