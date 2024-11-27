@@ -14,8 +14,10 @@ class GeoMetadata(MetadataExtraction):
         # map named identifiers to boundaries
         if mapping is not None:
             self.identifier_to_geometry = gpd.read_file(mapping)
+            self.crs = self.identifier_to_geometry.crs
         else:
             self.identifier_to_geometry = None
+            self.crs = self.data.crs
 
     def extract(self):
         """Derive geo-spatial metadata:
@@ -50,7 +52,7 @@ class GeoMetadata(MetadataExtraction):
             self.__extract_spread()
             spread = self.metadata.get("spread")
             assert spread is not None, "No spread geometry data to visualise."
-        gs = gpd.GeoSeries(spread)
+        gs = gpd.GeoSeries(spread, crs=self.crs)
         ax = gs.plot()
         fig = ax.get_figure()
         fig.savefig("spread.png", transparent=True)

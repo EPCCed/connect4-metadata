@@ -22,7 +22,7 @@ def main(source, spec_path, geomap_path):
     geo_extraction = GeoMetadata(data, config, geomap_path)
     geo_extraction.extract()
     all_metadata["geospatial"] = geo_extraction.metadata
-    # geo_extraction.visualise()
+    geo_extraction.visualise()
 
     pprint.pp(all_metadata)
 
