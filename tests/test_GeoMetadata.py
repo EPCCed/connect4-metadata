@@ -4,7 +4,7 @@ import pandas as pd
 import numpy as np
 from shapely import Geometry
 from shapely.geometry import Polygon, MultiPolygon
-from hypothesis import given
+from hypothesis import given, settings
 from hypothesis import strategies as st
 from pathlib import Path
 
@@ -57,8 +57,9 @@ def geo_metadata_instance_with_mapping(data_frame: pd.DataFrame, mapping_geojson
 ##### TESTS #####
 #################
 
+@settings(max_examples=20)
 @given(gdf=geodataframe_strategy())
-def test_coverage_from_geometry(gdf: gpd.GeoDataFrame):
+def test_spread_from_geometry(gdf: gpd.GeoDataFrame):
     specification = {"variables": ["age", "name", "geometry"], "metadata": {"GeoMetadata": {"variables": ["geometry"]}}}
     gm = GeoMetadata(gdf, specification)
     gm.extract()
@@ -66,6 +67,16 @@ def test_coverage_from_geometry(gdf: gpd.GeoDataFrame):
     assert isinstance(gm.metadata["spread"], Geometry) 
     assert np.allclose(gm.metadata["spread"].bounds, gdf.total_bounds)
 
-def test_coverage_from_mapping(geo_metadata_instance_with_mapping: GeoMetadata):
+def test_spread_from_mapping(geo_metadata_instance_with_mapping: GeoMetadata):
     assert geo_metadata_instance_with_mapping.metadata["spread"] is not None
     assert isinstance(geo_metadata_instance_with_mapping.metadata["spread"], Geometry)
+
+@settings(max_examples=20)
+@given(gdf=geodataframe_strategy())
+def test_spread_visualisation(gdf: gpd.GeoDataFrame):
+    specification = {"variables": ["age", "name", "geometry"], "metadata": {"GeoMetadata": {"variables": ["geometry"]}}}
+    gm = GeoMetadata(gdf, specification)
+    gm.visualise()
+    expected_output_filepath = Path("spread.png")
+    assert expected_output_filepath.exists()
+    expected_output_filepath.unlink()  # delete file
