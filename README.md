@@ -58,16 +58,17 @@ Use [`main.py`](./main.py) to run the extraction on data:
 
 ```bash
 $ python3 main.py --help
-usage: main.py [-h] [--spec SPEC] data
+usage: main.py [-h] [--spec SPEC] [--geomap GEOMAP] data
 
 Metadata extraction script.
 
 positional arguments:
-  data         Source data
+  data             Source data
 
 options:
-  -h, --help   show this help message and exit
-  --spec SPEC  path to specification file
+  -h, --help       show this help message and exit
+  --spec SPEC      path to specification file
+  --geomap GEOMAP  path to geo mapping file
 ```
 
 ### Example: Cancer registrations
@@ -118,6 +119,8 @@ $ python3 main.py open_data/cancer_registrations.csv --spec open_data/specs/spec
 {'data_quality': {'missing': {'Cancer Type': 0, 'Gender': 0},
                   'completeness': {'Cancer Type': 100.0, 'Gender': 100.0}}}
 ```
+
+More examples are provided on the wiki pages.
 
 ## Acknowledgements
 

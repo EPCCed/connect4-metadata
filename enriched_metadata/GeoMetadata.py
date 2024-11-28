@@ -47,6 +47,7 @@ class GeoMetadata(MetadataExtraction):
         self.__visualise_spread()
 
     def __visualise_spread(self):
+        """Create a mapplot visualising the spread geometry at './spread.png'."""
         spread = self.metadata.get("spread")
         if not spread:  # extraction might not have run yet
             self.__extract_spread()
