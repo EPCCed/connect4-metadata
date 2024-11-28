@@ -30,6 +30,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(prog="main.py", description="Metadata extraction script.")
     parser.add_argument('data', help="Source data")
     parser.add_argument('--spec', help="path to specification file")
-    parser.add_argument('--geomap', help="path to geo mapping file", nargs='+')
+    parser.add_argument('--geomap', help="path(s) to geo mapping file", nargs='+')
     args = parser.parse_args()
     main(args.data, args.spec, args.geomap)
