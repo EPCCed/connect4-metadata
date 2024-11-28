@@ -49,7 +49,14 @@ def geodataframe_strategy(draw: st.DrawFn) -> gpd.GeoDataFrame:
 @pytest.fixture
 def geo_metadata_instance_with_mapping(data_frame: pd.DataFrame, mapping_geojson_file: Path) -> GeoMetadata:
     specification = {"variables": ["age", "name", "birthplace", "region", "postcode"], "metadata": {"GeoMetadata": {"variables": ["birthplace"]}}}
-    gm = GeoMetadata(data_frame, specification, mapping_geojson_file)
+    gm = GeoMetadata(data_frame, specification, [mapping_geojson_file])
+    gm.extract()
+    return gm
+
+@pytest.fixture
+def geo_metadata_instance_with_multiple_mappings(data_frame: pd.DataFrame, mapping_geojson_files: list[Path]) -> GeoMetadata:
+    specification = {"variables": ["age", "name", "birthplace", "region", "postcode"], "metadata": {"GeoMetadata": {"variables": ["birthplace", "postcode"]}}}
+    gm = GeoMetadata(data_frame, specification, mapping_geojson_files)
     gm.extract()
     return gm
 
@@ -64,12 +71,23 @@ def test_spread_from_geometry(gdf: gpd.GeoDataFrame):
     gm = GeoMetadata(gdf, specification)
     gm.extract()
     assert gm.metadata["spread"] is not None
-    assert isinstance(gm.metadata["spread"], Geometry) 
-    assert np.allclose(gm.metadata["spread"].bounds, gdf.total_bounds)
+    assert gm.metadata["spread"].get("geometry") is not None
+    assert isinstance(gm.metadata["spread"]["geometry"], Geometry) 
+    assert np.allclose(gm.metadata["spread"]["geometry"].bounds, gdf.total_bounds)
 
 def test_spread_from_mapping(geo_metadata_instance_with_mapping: GeoMetadata):
     assert geo_metadata_instance_with_mapping.metadata["spread"] is not None
-    assert isinstance(geo_metadata_instance_with_mapping.metadata["spread"], Geometry)
+    assert geo_metadata_instance_with_mapping.metadata["spread"].get("birthplace") is not None
+    assert isinstance(geo_metadata_instance_with_mapping.metadata["spread"]["birthplace"], Geometry)
+
+def test_spread_from_multiple_mappings(geo_metadata_instance_with_multiple_mappings: GeoMetadata):
+    assert geo_metadata_instance_with_multiple_mappings.metadata["spread"] is not None
+    assert geo_metadata_instance_with_multiple_mappings.metadata["spread"].get("birthplace") is not None
+    assert isinstance(geo_metadata_instance_with_multiple_mappings.metadata["spread"]["birthplace"], Geometry)
+    assert np.allclose(geo_metadata_instance_with_multiple_mappings.metadata["spread"]["birthplace"].bounds, (1, 1, 2, 2))
+    assert geo_metadata_instance_with_multiple_mappings.metadata["spread"].get("postcode") is not None
+    assert isinstance(geo_metadata_instance_with_multiple_mappings.metadata["spread"]["postcode"], Geometry)
+    assert np.allclose(geo_metadata_instance_with_multiple_mappings.metadata["spread"]["postcode"].bounds, (0, 0, 3, 3))
 
 @settings(max_examples=20)
 @given(gdf=geodataframe_strategy())
@@ -77,6 +95,6 @@ def test_spread_visualisation(gdf: gpd.GeoDataFrame):
     specification = {"variables": ["age", "name", "geometry"], "metadata": {"GeoMetadata": {"variables": ["geometry"]}}}
     gm = GeoMetadata(gdf, specification)
     gm.visualise()
-    expected_output_filepath = Path("spread.png")
+    expected_output_filepath = Path("spread_geometry.png")
     assert expected_output_filepath.exists()
     expected_output_filepath.unlink()  # delete file
