@@ -10,6 +10,13 @@ from geopandas import GeoDataFrame
 class GeoMetadata(MetadataExtraction):
 
     def __init__(self, data: DataFrame | GeoDataFrame, config: dict = None, mappings: list[str] | list[Path] = None) -> None:
+        """Data processing for geospatial metadata.
+
+        Args:
+            data (pd.DataFrame | gpd.GeoDataFrame): source data loaded into appropriate data frame
+            config (dict, optional): configuration of variables.
+            mappings (list[str] | list[Path], optional): path to mapping files to map identifiers to geometry
+        """
         super().__init__(data, config)
         # map named identifiers to boundaries
         if mappings is not None:
