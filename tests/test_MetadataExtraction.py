@@ -1,3 +1,4 @@
+from pathlib import Path
 import pytest
 import pandas as pd
 
@@ -11,6 +12,9 @@ class TestExtraction(MetadataExtraction):
 
     def __extract_test(self):
         self.metadata["test"] = self.data.count().to_dict()
+
+    def visualise(self, outdir: str | Path = "./"):
+        return super().visualise(outdir)
 
 def test_init(data_frame: pd.DataFrame):
     te = TestExtraction(data_frame)

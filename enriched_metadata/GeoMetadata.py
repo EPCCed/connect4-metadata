@@ -54,14 +54,21 @@ class GeoMetadata(MetadataExtraction):
             coverage_unique = self.data.geometry.unique()
             self.metadata["spread"]["geometry"] = coverage_unique.union_all()
 
-    def visualise(self):
+    def visualise(self,  outdir: str | Path = "./"):
         """Visualise geo-spatial metadata:
         - spread: outer bounds
-        """
-        self.__visualise_spread()
 
-    def __visualise_spread(self):
-        """Create a mapplot visualising the spread geometry at './spread.png'."""
+        Args:
+            outdir (str | Path, optional): Directory to store visualisation outputs in. Defaults to "./".
+        """
+        self.__visualise_spread(outdir)
+
+    def __visualise_spread(self,  outdir: str | Path = "./"):
+        """Create a mapplot visualising the spread geometry at './spread.png'.
+
+        Args:
+            outdir (str | Path, optional): Directory to store visualisation outputs in. Defaults to "./".
+        """
         spread = self.metadata.get("spread")
         if not spread:  # extraction might not have run yet
             self.__extract_spread()
@@ -71,5 +78,6 @@ class GeoMetadata(MetadataExtraction):
             gs = gpd.GeoSeries(feature_spread, crs=self.crs)
             ax = gs.plot()
             fig = ax.get_figure()
-            fig.savefig(f"spread_{feature_name}.png", transparent=True)
+            filename = outdir / Path(f"spread_{feature_name}.png")
+            fig.savefig(filename, transparent=True)
             plt.close(fig)

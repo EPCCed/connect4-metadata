@@ -5,7 +5,7 @@ from enriched_metadata.DataQuality import DataQuality
 from enriched_metadata.GeoMetadata import GeoMetadata
 from yaml import safe_load
 
-def main(source, spec_path, geomap_path):
+def main(source, spec_path, geomap_path, outdir):
     config = None
     if spec_path is not None:
         with open(spec_path, "r") as f:
@@ -22,7 +22,7 @@ def main(source, spec_path, geomap_path):
     geo_extraction = GeoMetadata(data, config, geomap_path)
     geo_extraction.extract()
     all_metadata["geospatial"] = geo_extraction.metadata
-    geo_extraction.visualise()
+    geo_extraction.visualise(outdir)
 
     pprint.pp(all_metadata)
 
@@ -31,5 +31,6 @@ if __name__ == "__main__":
     parser.add_argument('data', help="Source data")
     parser.add_argument('--spec', help="path to specification file")
     parser.add_argument('--geomap', help="path(s) to geo mapping file", nargs='+')
+    parser.add_argument('--outdir', help='path to output directory, defaults to ./', default="./")
     args = parser.parse_args()
-    main(args.data, args.spec, args.geomap)
+    main(args.data, args.spec, args.geomap, args.outdir)
