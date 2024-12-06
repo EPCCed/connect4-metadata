@@ -1,6 +1,8 @@
 # open datasets
 open_data/
 
+*.png
+
 # cache
 **/__pycache__
 .pytest_cache

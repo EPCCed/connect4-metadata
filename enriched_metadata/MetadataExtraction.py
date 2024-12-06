@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
-from enriched_metadata.DataLoader import DataLoader
+from pandas import DataFrame
+from geopandas import GeoDataFrame
 from pathlib import Path
-from yaml import safe_load
 
 class MetadataExtraction(ABC):
     """Base class that all metadata extraction techniques should inherit from.
@@ -14,18 +14,15 @@ class MetadataExtraction(ABC):
         extract()
         visualise()
     """
-    def __init__(self, data_loader: DataLoader, source: str | Path, specification: str | Path = None) -> None:
+    def __init__(self, data: DataFrame | GeoDataFrame, config: dict = None) -> None:
         """Loads data.
 
         Args:
-            data_loader (DataLoader): DataLoader object to use for loading source data.
-            source (str | Path): data source, e.g. filepath
-            specification (str | Path, optional): path to specification file. Defaults to None.
+            data (pd.DataFrame | gpd.GeoDataFrame): source data loaded into appropriate data frame
+            config (dict, optional): configuration of variables.
         """
-        self.data = data_loader.load(source)
-        if specification is not None:
-            with open(specification, "r") as sf:
-                config = safe_load(sf)
+        self.data = data
+        if config is not None:
             # drop all but the specified variables
             self.data = self.data.loc[:, config["variables"]]
             # check for any specifications for this particular metadata extraction class
@@ -40,6 +37,11 @@ class MetadataExtraction(ABC):
         """Should be overloaded with extraction technique."""
         raise NotImplementedError()
 
-    def visualise(self):
-        """Optional, overload to produce visualisations of the extracted metadata."""
+    @abstractmethod
+    def visualise(self, outdir: str | Path = "./"):
+        """Optional, overload to produce visualisations of the extracted metadata.
+
+        Args:
+            outdir (str | Path, optional): Directory to store visualisation outputs in. Defaults to "./".
+        """
         raise NotImplementedError()

@@ -12,7 +12,7 @@ Choosing a different location should not be a problem, the data location should 
 - [Open Data Scotland](https://opendata.scot): CSV files available for download
   - [Cancer Mortality](https://opendata.scot/datasets/public+health+scotland-cancer+mortality/), specifically *Mortality by Council Area*
   - [Cancer Waiting Times](https://opendata.scot/datasets/public+health+scotland-cancer+waiting+times/)
-  - [A&E Attendances](https://opendata.scot/datasets/glasgow+city+council-a%2526e+attendances/), available as CSV but also GeoJSON (not available on 19/9 as being updated, check back later)
+  - [A&E Attendances](https://opendata.scot/datasets/glasgow+city+council-a%2526e+attendances/), available as CSV but also GeoJSON
   - [Annual Cancer Incidence](https://opendata.scot/datasets/public+health+scotland-annual+cancer+incidence/), specifically *Incidence by Cancer Network Region*
   - [Cancer Registrations (1997 to 2009)](https://statistics.gov.scot/data/cancer-registrations)
 
@@ -58,16 +58,17 @@ Use [`main.py`](./main.py) to run the extraction on data:
 
 ```bash
 $ python3 main.py --help
-usage: main.py [-h] [--spec SPEC] data
+usage: main.py [-h] [--spec SPEC] [--geomap GEOMAP] data
 
 Metadata extraction script.
 
 positional arguments:
-  data         Source data
+  data             Source data
 
 options:
-  -h, --help   show this help message and exit
-  --spec SPEC  path to specification file
+  -h, --help       show this help message and exit
+  --spec SPEC      path to specification file
+  --geomap GEOMAP  path to geo mapping file
 ```
 
 ### Example: Cancer registrations
@@ -118,6 +119,8 @@ $ python3 main.py open_data/cancer_registrations.csv --spec open_data/specs/spec
 {'data_quality': {'missing': {'Cancer Type': 0, 'Gender': 0},
                   'completeness': {'Cancer Type': 100.0, 'Gender': 100.0}}}
 ```
+
+More examples are provided on the wiki pages.
 
 ## Acknowledgements
 
