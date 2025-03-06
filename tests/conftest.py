@@ -12,7 +12,20 @@ def data_frame() -> pd.DataFrame:
         "age": [34, None, 56],  # Jane's age is missing
         "birthplace": ['Aberdeen', 'London', 'Unknown'],  # Unknown is an unknown location
         "postcode": ['AB11 5RG', 'EC4M', 'G32 7SH'],  # shortened postcode
-        "region": ["North of Scotland", "England", "West of Scotland"]
+        "region": ["North of Scotland", "England", "West of Scotland"],
+        "scores": [3, 4, 5]
+    }
+    return pd.DataFrame(test_data)
+
+@pytest.fixture
+def large_data_frame() -> pd.DataFrame:
+
+    # SDC means that some stats from fewer than 10 values will always be NaN, so need a bigger dataset to test stuff
+
+    test_data = {
+        "name": ['Bob', 'Bill', 'Rob', 'Jim', 'Ben', 'Jack', 'Will', 'Jake', 'Joe', 'Jed', 'Joel'],
+        "scores": [1, 1, 1, 1, 1, 1, 2, 3, 5, 8, 9],
+        "region": ["Canada", "Canada", "Canada", "Canada", "Canada", "Canada", "Canada", "Canada", "Canada", "Canada", "Canada"] 
     }
     return pd.DataFrame(test_data)
 
