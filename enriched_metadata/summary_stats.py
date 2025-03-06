@@ -33,39 +33,43 @@ class SummaryStats(MetadataExtraction):
         - 75%: 75th percentile of the data
         - max: maximum value of the data
         """
-        self.__extract_stats()
-
-    def __extract_stats(self):
-        """Return the summary statistics."""
-
         if not isinstance(self.data, DataFrame):
             raise AttributeError("The data needs to be a Pandas DataFrame")
+            
+        self.data_types = self.data.dtypes.to_list()
+        self.__extract_numerical_stats()
+        self.__extract_object_stats()
 
-        data_types = self.data.dtypes.to_list()
-        if (dtype('int64') or dtype('float64')) in data_types:
+    def __extract_numerical_stats(self):
+        """Return the summary statistics for numerical columns."""
+
+        if (dtype('int64') or dtype('float64')) in self.data_types:
             stats = self.data.describe(include=number)
 
             # For count, if the value is =<10, we should say it's not available, so set to NaN
             counts = stats.loc["count"]
-            stats.loc["count"] = counts.where[counts>10, nan]
+            stats.loc["count"] = counts.where(counts>10, nan)
 
             # the `|` operator concatenates two dicts
             self.metadata = self.metadata | stats.to_dict()
 
-        # let's check all other column types: if there's more than dtype, then it means something other than numbers are present,
-        # _or_ if a numerical column don't exist:
+    def __extract_object_stats(self):
+        """Return the summary statistics for non-numeric columns."""
 
-        if len(data_types) > 1 or (dtype("int64") or dtype("float64")) not in data_types:
+        # let's check all other column types: if only 1 dtype and it's a number, we can ignore it (positive booleans are easier to comprehend!)
 
-            stats = self.data.describe(include=["O", StringDtype()])
+        if len(self.data_types) == 1 and (dtype("int64") or dtype("float64")) in self.data_types:
+            return None
+            
+        stats = self.data.describe(include=["O", StringDtype()])
 
-            # SDC: we must not disclose the value of 'top' (this is data)
-            stats = stats.loc[["count", "unique", "freq"]]
+        # SDC: we must not disclose the value of 'top' (this is data)
+        stats = stats.loc[["count", "unique", "freq"]]
 
-            # For any of these metrics (freq (of the top value), unique, or count), if the value is =<10, we should say it's not available, so set to NaN
-            stats.where(stats>10, nan) # `where` updates conditionals that _don't_ match
+        # For any of these metrics (freq (of the top value), unique, or count), if the value is =<10, we should say it's not available, so set to NaN
+        stats.where(stats>10, nan, inplace=True) # `where` updates conditionals that _don't_ match
 
-            self.metadata = self.metadata | stats.to_dict()
+        self.metadata = self.metadata | stats.to_dict()
 
     def visualise(self, outdir: str | Path = "./"):
         """Not implemented for this class."""
