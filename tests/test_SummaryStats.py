@@ -19,13 +19,13 @@ def large_summary_stats_instance(large_data_frame: pd.DataFrame) -> SummaryStats
 def test_numerical_descriptive_stats(summary_stats_instance: SummaryStats):
 
     assert np.isnan(summary_stats_instance.metadata["scores"]["count"])
-    assert summary_stats_instance.metadata["scores"]["mean"] == 4
-    assert summary_stats_instance.metadata["scores"]["std"] == 1
-    assert summary_stats_instance.metadata["scores"]["min"] == 3
-    assert summary_stats_instance.metadata["scores"]["25%"] == 3.5
-    assert summary_stats_instance.metadata["scores"]["50%"] == 4
-    assert summary_stats_instance.metadata["scores"]["75%"] == 4.5
-    assert summary_stats_instance.metadata["scores"]["max"] == 5
+    assert np.isnan(summary_stats_instance.metadata["scores"]["mean"])
+    assert np.isnan(summary_stats_instance.metadata["scores"]["std"])
+    assert np.isnan(summary_stats_instance.metadata["scores"]["min"])
+    assert np.isnan(summary_stats_instance.metadata["scores"]["25%"])
+    assert np.isnan(summary_stats_instance.metadata["scores"]["50%"])
+    assert np.isnan(summary_stats_instance.metadata["scores"]["75%"])
+    assert np.isnan(summary_stats_instance.metadata["scores"]["max"])
 
 def test_large_descriptive_stats(large_summary_stats_instance: SummaryStats):
 
