@@ -46,9 +46,12 @@ class SummaryStats(MetadataExtraction):
         if (dtype('int64') or dtype('float64')) in self.data_types:
             stats = self.data.describe(include=number)
 
-            # For count, if the value is =<10, we should say it's not available, so set to NaN
-            counts = stats.loc["count"]
-            stats.loc["count"] = counts.where(counts>10, nan)
+            # all datasets that are smaller than 10 need to be NULLed for disclosure control
+
+            # rationale: `where` is the only function which seems to apply numpy.nan; 
+            # lambda x: x == numpy.nan if x['count'] =<10 else x created False values, not NaNs, 
+            # so needed a .where clause that set numpy.nan to all rows (i.e. something that always returns False)
+            stats.apply(lambda x: x if x['count'] > 10 else x.where(x.index == None), axis=0) 
 
             # the `|` operator concatenates two dicts
             self.metadata = self.metadata | stats.to_dict()
@@ -67,11 +70,11 @@ class SummaryStats(MetadataExtraction):
         stats = stats.loc[["count", "unique", "freq"]]
 
         # For any of these metrics (freq (of the top value), unique, or count), if the value is =<10, we should say it's not available, so set to NaN
+        # (so we don't need the more complicated version of checking if count is =<10)
         stats.where(stats>10, nan, inplace=True) # `where` updates conditionals that _don't_ match
 
         self.metadata = self.metadata | stats.to_dict()
 
     def visualise(self, outdir: str | Path = "./"):
         """Not implemented for this class."""
-        return None
-        # super().visualise(outdir)
+        super().visualise(outdir)
