@@ -51,7 +51,7 @@ class SummaryStats(MetadataExtraction):
             # rationale: `where` is the only function which seems to apply numpy.nan; 
             # lambda x: x == numpy.nan if x['count'] =<10 else x created False values, not NaNs, 
             # so needed a .where clause that set numpy.nan to all rows (i.e. something that always returns False)
-            stats.apply(lambda x: x if x['count'] > 10 else x.where(x.index == None), axis=0) 
+            stats = stats.apply(lambda x: x if x['count'] > 10 else x.where(x.index == None), axis=0)
 
             # the `|` operator concatenates two dicts
             self.metadata = self.metadata | stats.to_dict()
