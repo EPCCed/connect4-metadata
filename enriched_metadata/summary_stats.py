@@ -2,6 +2,7 @@
 Something here?
 """
 
+from dataclasses import dataclass
 from pathlib import Path
 from pandas import (
     DataFrame, StringDtype
@@ -10,6 +11,14 @@ from numpy import (
     dtype, nan, int64, float64, number
 )
 from enriched_metadata.MetadataExtraction import MetadataExtraction
+
+@dataclass
+class StatsConstants:
+    safe_count: int
+    summary_stat_name: (str | list )
+
+MEDIAN = StatsConstants(20, "50%")
+QUARTILES = StatsConstants(40, ["25%","75%"])
 
 class SummaryStats(MetadataExtraction):
 
@@ -40,6 +49,23 @@ class SummaryStats(MetadataExtraction):
         self.__extract_numerical_stats()
         self.__extract_object_stats()
 
+    @staticmethod
+    def _sanitise_quartiles(col, **kwargs:StatsConstants):
+
+        """
+        Set NaN to quartile and median values where the count is under a threshold:
+            - median should be NaN if the count is <20
+            - 25/75% quartiles should be NaN if the count is <40 
+        """
+
+        sdc_count = kwargs["sdc_count"]
+        safe_count = sdc_count.safe_count
+        row = sdc_count.summary_stat_name
+
+        if col["count"] < safe_count:
+            col[row] = nan
+        
+
     def __extract_numerical_stats(self):
         """Return the summary statistics for numerical columns."""
 
@@ -52,6 +78,11 @@ class SummaryStats(MetadataExtraction):
             # lambda x: x == numpy.nan if x['count'] =<10 else x created False values, not NaNs, 
             # so needed a .where clause that set numpy.nan to all rows (i.e. something that always returns False)
             stats = stats.apply(lambda x: x if x['count'] > 10 else x.where(x.index == None), axis=0)
+
+            # quartiles have special requirements to be considered non-disclosive; 50 (i.e. median) requires a count of 20, 25 / 75 require a count of 40 
+            # there's probably a cleaner way to do this... (I think it's too complicated to do as a lambda)
+            stats.apply(self._sanitise_quartiles, sdc_count=MEDIAN)
+            stats.apply(self._sanitise_quartiles, sdc_count=QUARTILES)
 
             # the `|` operator concatenates two dicts
             self.metadata = self.metadata | stats.to_dict()
