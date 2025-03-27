@@ -4,6 +4,8 @@ from enriched_metadata.MetadataExtraction import MetadataExtraction
 from ollama import chat
 from ollama import ChatResponse
 
+import pandas as pd
+
 class TextualMetadata(MetadataExtraction):
     def extract(self):
         """Derive metadata from textual features:
@@ -18,22 +20,21 @@ class TextualMetadata(MetadataExtraction):
         examples_message = "For example, if you have a column with many different job titles, you could summarise them into 'Software Engineer, Project Manager, Researcher."
         format_message = "You receive as <input> a list of comma-separated data entries. You produce as <output> a comma-separated list of general categories that the data entries can be mapped to."
 
-        # TODO: just one column at a time
-        input_message = "<input>: " + str(self.data.dropna().tolist())
-
-        response: ChatResponse = chat(model='llama3', messages=[
-          {
-            'role': 'system',
-            'content': "\n".join([instruction_message, examples_message, format_message]),
-          },
-          {
-            'role': 'user',
-            'content': input_message,
-          },
-        ])
-        categories = response.message.content
-        # TODO: convert to pd.Series
-        self.metadata["categories"] = categories
+        categories = {}
+        for col in self.data.columns:
+            input_message = "<input>: " + str(self.data[col].dropna().tolist())
+            response: ChatResponse = chat(model='llama3', messages=[
+              {
+                'role': 'system',
+                'content': "\n".join([instruction_message, examples_message, format_message]),
+              },
+              {
+                'role': 'user',
+                'content': input_message,
+              },
+            ])
+            categories[col] = response.message.content
+        self.metadata["categories"] = pd.DataFrame(categories)
 
     def visualise(self, outdir: str | Path = "./"):
         """Not implemented for this class."""
