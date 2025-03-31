@@ -33,6 +33,8 @@ The code has been tested with server version 0.6.2, which can be specified (if i
 curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.6.2 sh
 ```
 
+Finally, start ollama by running `ollama serve`.
+
 #### Verification
 
 To verify the install, run `pytest tests/` and check that all tests pass.
