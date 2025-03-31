@@ -3,6 +3,7 @@ import pprint
 from enriched_metadata.DataLoader import DataLoader
 from enriched_metadata.DataQuality import DataQuality
 from enriched_metadata.GeoMetadata import GeoMetadata
+from enriched_metadata.TextualMetadata import TextualMetadata
 from yaml import safe_load
 
 def main(source, spec_path, geomap_path, outdir):
@@ -23,6 +24,10 @@ def main(source, spec_path, geomap_path, outdir):
     geo_extraction.extract()
     all_metadata["geospatial"] = geo_extraction.metadata
     geo_extraction.visualise(outdir)
+
+    text_extraction = TextualMetadata(data, config)
+    text_extraction.extract()
+    all_metadata["textual"] = text_extraction.metadata
 
     pprint.pp(all_metadata)
 
