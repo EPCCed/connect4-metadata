@@ -11,4 +11,5 @@ def textual_metadata_instance(data_frame: pd.DataFrame) -> TextualMetadata:
     return dq
 
 def test_categories_format(textual_metadata_instance: TextualMetadata):
-    assert isinstance(textual_metadata_instance.metadata["categories"], pd.DataFrame)
+    assert isinstance(textual_metadata_instance.metadata["categories"]["birthplace"], list)
+    assert isinstance(textual_metadata_instance.metadata["categories"]["region"], list)

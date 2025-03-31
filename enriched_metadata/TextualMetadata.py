@@ -62,7 +62,7 @@ class TextualMetadata(MetadataExtraction):
             if response.prompt_eval_count == self.context_length:
                 print("WARNING: Prompt was likely truncated (processed token number is equal to maximum).")
             categories[col] = json.loads(response.message.content)["categories"]
-        self.metadata["categories"] = pd.DataFrame(categories)
+        self.metadata["categories"] = categories
 
     def visualise(self, outdir: str | Path = "./"):
         """Not implemented for this class."""

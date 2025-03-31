@@ -34,6 +34,7 @@ curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.6.2 sh
 ```
 
 Finally, start ollama by running `ollama serve`.
+In a separate terminal, pull the Llama3 model using `ollama pull llama3`.
 
 #### Verification
 
