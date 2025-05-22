@@ -8,5 +8,8 @@ open_data/
 .pytest_cache
 .hypothesis
 
+# notebooks
+.ipynb_checkpoints/
+
 # IDEs
 .vscode/
