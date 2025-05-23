@@ -4,11 +4,12 @@ Something here?
 
 from dataclasses import dataclass
 from pathlib import Path
+import pandas as pd
 from pandas import (
     DataFrame, StringDtype
 )
 from numpy import (
-    dtype, nan, int64, float64, number
+    dtype, nan, int64, float64, number, nanmax, nanmin
 )
 from enriched_metadata.MetadataExtraction import MetadataExtraction
 
@@ -65,27 +66,40 @@ class SummaryStats(MetadataExtraction):
         if col["count"] < safe_count:
             col[row] = nan
         
+    def nanrange(self):
+        # np.ptp doesn't have a nanptp equivalent, so need to create our own
+        mmax = nanmax(self.numerical_data, axis=0)
+        mmin = nanmin(self.numerical_data, axis=0)
+        return DataFrame({"range": mmax-mmin}, index=self.numerical_data.columns).T
 
     def __extract_numerical_stats(self):
         """Return the summary statistics for numerical columns."""
 
-        if (dtype('int64') or dtype('float64')) in self.data_types:
-            stats = self.data.describe(include=number)
+        # only want numerical data
+        self.numerical_data = self.data.select_dtypes(number)
 
-            # all datasets that are smaller than 10 need to be NULLed for disclosure control
+        stats = self.numerical_data.describe()
 
-            # rationale: `where` is the only function which seems to apply numpy.nan; 
-            # lambda x: x == numpy.nan if x['count'] =<10 else x created False values, not NaNs, 
-            # so needed a .where clause that set numpy.nan to all rows (i.e. something that always returns False)
-            stats = stats.apply(lambda x: x if x['count'] > 10 else x.where(x.index == None), axis=0)
+        ranges = self.nanrange()
+        stats = pd.concat([stats, ranges])
 
-            # quartiles have special requirements to be considered non-disclosive; 50 (i.e. median) requires a count of 20, 25 / 75 require a count of 40 
-            # there's probably a cleaner way to do this... (I think it's too complicated to do as a lambda)
-            stats.apply(self._sanitise_quartiles, sdc_count=MEDIAN)
-            stats.apply(self._sanitise_quartiles, sdc_count=QUARTILES)
+        ##
+        # all datasets that are smaller than 10 need to be NULLed for disclosure control
 
-            # the `|` operator concatenates two dicts
-            self.metadata = self.metadata | stats.to_dict()
+        # rationale: `where` is the only function which seems to apply numpy.nan; 
+        # lambda x: x == numpy.nan if x['count'] =<10 else x created False values, not NaNs, 
+        # so needed a .where clause that set numpy.nan to all rows (i.e. something that always returns False)
+        ##
+        
+        stats = stats.apply(lambda x: x if x['count'] > 10 else x.where(x.index == None), axis=0)
+
+        # quartiles have special requirements to be considered non-disclosive; 50 (i.e. median) requires a count of 20, 25 / 75 require a count of 40 
+        # there's probably a cleaner way to do this... (I think it's too complicated to do as a lambda)
+        stats.apply(self._sanitise_quartiles, sdc_count=MEDIAN)
+        stats.apply(self._sanitise_quartiles, sdc_count=QUARTILES)
+
+        # the `|` operator concatenates two dicts
+        self.metadata = self.metadata | stats.to_dict()
 
     def __extract_object_stats(self):
         """Return the summary statistics for non-numeric columns."""

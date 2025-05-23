@@ -26,6 +26,7 @@ def test_small_descriptive_stats(small_summary_stats_instance: SummaryStats):
     assert np.isnan(small_summary_stats_instance.metadata["scores"]["50%"])
     assert np.isnan(small_summary_stats_instance.metadata["scores"]["75%"])
     assert np.isnan(small_summary_stats_instance.metadata["scores"]["max"])
+    assert np.isnan(small_summary_stats_instance.metadata["scores"]["range"])
 
 def test_large_descriptive_stats_objects(large_summary_stats_instance: SummaryStats):
 
@@ -45,3 +46,4 @@ def test_large_descriptive_stats_numbers(large_summary_stats_instance: SummarySt
     assert np.isnan(large_summary_stats_instance.metadata["scores"]["50%"])
     assert np.isnan(large_summary_stats_instance.metadata["scores"]["75%"])
     assert large_summary_stats_instance.metadata["scores"]["max"] == 9
+    assert large_summary_stats_instance.metadata["scores"]["range"] == 8
