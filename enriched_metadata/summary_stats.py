@@ -9,7 +9,7 @@ from pandas import (
     DataFrame, StringDtype
 )
 from numpy import (
-    dtype, nan, int64, float64, number, nanmax, nanmin
+    issubdtype, nan, number, nanmax, nanmin
 )
 from enriched_metadata.MetadataExtraction import MetadataExtraction
 
@@ -46,7 +46,7 @@ class SummaryStats(MetadataExtraction):
         if not isinstance(self.data, DataFrame):
             raise AttributeError("The data needs to be a Pandas DataFrame")
             
-        self.data_types = self.data.dtypes.to_list()
+        self.data_types = self.data.dtypes
         self.__extract_numerical_stats()
         self.__extract_object_stats()
 
@@ -106,7 +106,7 @@ class SummaryStats(MetadataExtraction):
 
         # let's check all other column types: if only 1 dtype and it's a number, we can ignore it (positive booleans are easier to comprehend!)
 
-        if len(self.data_types) == 1 and (dtype("int64") or dtype("float64")) in self.data_types:
+        if len(self.data_types) == 1 and self.data_types.apply(issubdtype, args=(number,)).any():
             return None
             
         stats = self.data.describe(include=["O", StringDtype()])
