@@ -4,13 +4,15 @@ Something here?
 
 from dataclasses import dataclass
 from pathlib import Path
-import pandas as pd
+
 from pandas import (
-    DataFrame, StringDtype
+    DataFrame, StringDtype, Timedelta, concat, Series
 )
+
 from numpy import (
-    issubdtype, nan, number, nanmax, nanmin
+    nan, number, nanmax, nanmin, datetime64
 )
+
 from enriched_metadata.MetadataExtraction import MetadataExtraction
 
 @dataclass
@@ -49,9 +51,10 @@ class SummaryStats(MetadataExtraction):
         self.data_types = self.data.dtypes
         self.__extract_numerical_stats()
         self.__extract_object_stats()
+        self.__extract_time_stats()
 
     @staticmethod
-    def _sanitise_quartiles(col, **kwargs:StatsConstants):
+    def _sanitise_quartiles(col: Series, **kwargs:StatsConstants):
 
         """
         Set NaN to quartile and median values where the count is under a threshold:
@@ -66,11 +69,47 @@ class SummaryStats(MetadataExtraction):
         if col["count"] < safe_count:
             col[row] = nan
         
-    def nanrange(self):
+    @staticmethod
+    def _object_sdc(stats: DataFrame):
+
+        # SDC: we must not disclose the value of 'top' (this is data)
+        stats = stats.loc[["count", "unique", "freq"]]
+
+        # For any of these metrics (freq (of the top value), unique, or count), if the value is =<10, we should say it's not available, so set to NaN
+        # (so we don't need the more complicated version of checking if count is =<10)
+        stats.where(stats>10, nan, inplace=True) # `where` updates conditionals that _don't_ match
+
+    def _nanrange(self) -> DataFrame:
         # np.ptp doesn't have a nanptp equivalent, so need to create our own
         mmax = nanmax(self.numerical_data, axis=0)
         mmin = nanmin(self.numerical_data, axis=0)
         return DataFrame({"range": mmax-mmin}, index=self.numerical_data.columns).T
+
+    def _most_significant_timedelta(self, time_diff: Timedelta):
+        
+        units = ['Y', 'W', 'D', 'h', 'm']
+
+        # Convert to each of the desired units
+        formatted_deltas = [time_diff.to_timedelta64().astype(f'timedelta64[{unit}]') for unit in units]
+
+        # we need to return it as a list of strings so that Pandas doesn't coerce it into its own timedelta
+        # (if it was a NumPy timedelta it would try to do this when we concat to the dataframe!) - 
+        # and this would lose the Year or Week attribute if this was the one returned
+
+        # Have to treat Y differently, otherwise we get a TypeError:
+        # TypeError: Cannot get a common metadata divisor for Numpy datetime metadata [W] and [Y] because they have incompatible nonlinear base time units.
+
+        if formatted_deltas[0] > 0:
+            # we know it's on order of years if the first element is positive
+            self.time_deltas.append(str(formatted_deltas[0]))
+        else:
+            # get first element after eliminating the 0 values
+            try:
+                smallest_positive = [d for d in formatted_deltas if d > 0][0]
+                self.time_deltas.append(str(smallest_positive))
+            except IndexError:
+                # all times were the same (let's say "approximately" for SDC to avoid giving info that all times are the same incase this infers info)
+                self.time_deltas.append("All timestamps are approximately the same")
 
     def __extract_numerical_stats(self):
         """Return the summary statistics for numerical columns."""
@@ -78,10 +117,14 @@ class SummaryStats(MetadataExtraction):
         # only want numerical data
         self.numerical_data = self.data.select_dtypes(number)
 
-        stats = self.numerical_data.describe()
+        try:
+            stats = self.numerical_data.describe()
+        except ValueError:
+            # No suitable column types
+            return None
 
-        ranges = self.nanrange()
-        stats = pd.concat([stats, ranges])
+        ranges = self._nanrange()
+        stats = concat([stats, ranges])
 
         ##
         # all datasets that are smaller than 10 need to be NULLed for disclosure control
@@ -105,18 +148,45 @@ class SummaryStats(MetadataExtraction):
         """Return the summary statistics for non-numeric columns."""
 
         # let's check all other column types: if only 1 dtype and it's a number, we can ignore it (positive booleans are easier to comprehend!)
-
-        if len(self.data_types) == 1 and self.data_types.apply(issubdtype, args=(number,)).any():
-            return None
+        self.data = self.data.select_dtypes("O")
             
-        stats = self.data.describe(include=["O", StringDtype()])
+        try:
+            stats = self.data.describe(include=["O", StringDtype()])
+        except ValueError:
+            # No suitable column types
+            return None
 
-        # SDC: we must not disclose the value of 'top' (this is data)
-        stats = stats.loc[["count", "unique", "freq"]]
+        stats = self._object_sdc(stats)
+        self.metadata = self.metadata | stats.to_dict()
 
-        # For any of these metrics (freq (of the top value), unique, or count), if the value is =<10, we should say it's not available, so set to NaN
-        # (so we don't need the more complicated version of checking if count is =<10)
-        stats.where(stats>10, nan, inplace=True) # `where` updates conditionals that _don't_ match
+    def __extract_time_stats(self):
+        """Return the summary statistics for time columns."""
+
+        # if len(self.data_types) == 1 and self.data_types.apply(issubdtype, args=(object, number)).any():
+        #     return None
+
+        self.data = self.data.select_dtypes(datetime64)
+
+        try:
+            stats = self.data.astype('object').describe()
+        except ValueError:
+            # No suitable column types
+            return None
+    
+        stats = self._object_sdc(stats)
+
+        time_diffs = self.data.max() - self.data.min()
+
+        # list to store the corrected, formatted timedeltas
+        self.time_deltas = []
+        time_diffs.apply(self._most_significant_timedelta)
+        df_significant_timedeltas = DataFrame({"time range": self.time_deltas}, index=self.numerical_data.columns).T
+
+        # note: purposefully no redaction of timedeltas for small number of variables:
+        # rationale: it's not exact, and there's no amount of extra disclosiveness between a difference between the max and min of 
+        # 2 items of data or 2000 items of data
+
+        stats = concat([stats, df_significant_timedeltas])
 
         self.metadata = self.metadata | stats.to_dict()
 
