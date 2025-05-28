@@ -22,6 +22,22 @@ Choosing a different location should not be a problem, the data location should 
 
 Clone this repository.
 Then, install the listed [requirements](./requirements.txt) (preferably in a virtual environment) using `pip install -r requirements.txt`. 
+
+#### Ollama
+
+The `TextualMetadata` methods rely on access to the Llama3 model through [Ollama](https://ollama.com/).
+If you would like to use these, install Ollama server following their instructions on the [webpage](https://ollama.com/download/linux).
+The code has been tested with server version 0.6.2, which can be specified (if installing on Linux) using
+
+```
+curl -fsSL https://ollama.com/install.sh | OLLAMA_VERSION=0.6.2 sh
+```
+
+Finally, start ollama by running `ollama serve`.
+In a separate terminal, pull the Llama3 model using `ollama pull llama3`.
+
+#### Verification
+
 To verify the install, run `pytest tests/` and check that all tests pass.
 
 ### Git workflow
