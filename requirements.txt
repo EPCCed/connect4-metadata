@@ -4,4 +4,6 @@ hypothesis>=6.112
 pyyaml>=6.0
 geopandas>=1.0
 matplotlib>=3.9
+dateutil>=2.9
+numpy>=2.2
 ollama>=0.4.7
