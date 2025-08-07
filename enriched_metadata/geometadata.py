@@ -1,11 +1,14 @@
+from pathlib import Path
+
+from pandas import DataFrame
 import geopandas as gpd
+from geopandas import GeoDataFrame
+
 import matplotlib
 matplotlib.use("Agg")  # non-interactive backend
 import matplotlib.pyplot as plt
-from pathlib import Path
+
 from enriched_metadata.MetadataExtraction import MetadataExtraction
-from pandas import DataFrame
-from geopandas import GeoDataFrame
 
 class GeoMetadata(MetadataExtraction):
 
@@ -53,6 +56,9 @@ class GeoMetadata(MetadataExtraction):
         else:
             coverage_unique = self.data.geometry.unique()
             self.metadata["spread"]["geometry"] = coverage_unique.union_all()
+
+    def __extract_bounds(self):
+        pass
 
     def visualise(self,  outdir: str | Path = "./"):
         """Visualise geo-spatial metadata:
